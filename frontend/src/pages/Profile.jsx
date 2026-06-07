@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import axios from 'axios'
+// import axios from 'axios'
+import axios from '../api'
 import Navbar from './Navbar'
 import { useAuth, getEmoji } from '../App'
 
