@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'dark')</script>
+  <title>MoodFlix – Group Sessions</title>
+  <meta name="description" content="Join or create group watch sessions on MoodFlix." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <div class="page">
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;">
+      <div>
+        <h1 style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:3px;">
+          GROUP <span style="color:var(--red);">SESSIONS</span>
+        </h1>
+        <p style="color:var(--muted);margin-top:6px;">Watch together, recommend together</p>
+      </div>
+      <button class="btn-primary" onclick="openModal()" style="font-size:14px;padding:12px 24px;">+ Create Group</button>
+    </div>
+
+    <div id="groups-area">
+      <div class="loader"><div class="spin"></div>Loading groups...</div>
+    </div>
+  </div>
+
+  <!-- Create Group Modal -->
+  <div id="modal-overlay" class="modal-overlay" style="display:none;" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h2>CREATE NEW GROUP</h2>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:24px;">
+        Start a group watch session. Members can sync and get group recommendations.
+      </p>
+      <div id="modal-error" class="error-msg" style="display:none;"></div>
+      <form onsubmit="createGroup(event)" style="display:flex;flex-direction:column;gap:16px;">
+        <div>
+          <label for="group-name-input">Group Name</label>
+          <input id="group-name-input" placeholder="e.g. Sci-Fi Enthusiasts, Horror Night Crew" required autofocus />
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px;">
+          <button type="button" class="btn-outline" style="flex:1;" onclick="closeModal()">Cancel</button>
+          <button id="create-btn" type="submit" class="btn-primary" style="flex:1;">✦ Create Group</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/groups.js"></script>
+</body>
+</html>

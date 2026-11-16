@@ -28,56 +28,89 @@ const gradients = {
 }
 export const getGradient = (genre) => gradients[genre] || gradients.default
 
+// ─── Safe localStorage reader ────────────────────────────────────────────────
+// Returns null (not throws) if the stored value is corrupted / missing fields.
+function loadUser() {
+  try {
+    const raw = localStorage.getItem('moodflix_user')
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    // Require at minimum a userId so we never boot a half-formed session
+    if (!parsed || typeof parsed !== 'object' || !parsed.userId) {
+      localStorage.removeItem('moodflix_user')
+      return null
+    }
+    return parsed
+  } catch {
+    localStorage.removeItem('moodflix_user')
+    return null
+  }
+}
+
+// ─── Auth guard ───────────────────────────────────────────────────────────────
+// While auth is still being determined (authReady=false) render nothing –
+// this prevents the momentary "/" → "/dashboard" → "/" flicker.
 function PrivateRoute({ children }) {
-  const { user } = useAuth()
+  const { user, authReady } = useAuth()
+  if (!authReady) return null          // loading – don't redirect yet
   return user ? children : <Navigate to="/" replace />
 }
 
+// ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('moodflix_user')
-    return saved ? JSON.parse(saved) : null
-  })
+  const [user, setUser] = useState(null)
+  const [authReady, setAuthReady] = useState(false)   // true once we've checked localStorage
   const [theme, setTheme] = useState(
-    localStorage.getItem('theme') || 'dark'
+    () => localStorage.getItem('theme') || 'dark'
   )
+
+  // Validate & load persisted session once on mount
+  useEffect(() => {
+    const saved = loadUser()
+    setUser(saved)
+    setAuthReady(true)
+  }, [])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
     localStorage.setItem('theme', theme)
   }, [theme])
 
-  const toggleTheme = () => {
+  const toggleTheme = () =>
     setTheme(prev => prev === 'dark' ? 'light' : 'dark')
-  }
 
   const login = (data) => {
-    localStorage.setItem('moodflix_user', JSON.stringify(data))
-    setUser(data)
+    // Normalise: ensure profileId is always the first profile's id
+    const profileId = data.profileId ?? data.profiles?.[0]?.profile_id ?? null
+    const normalised = { ...data, profileId }
+    localStorage.setItem('moodflix_user', JSON.stringify(normalised))
+    setUser(normalised)
   }
+
   const logout = () => {
     localStorage.removeItem('moodflix_user')
     setUser(null)
   }
 
+  // Don't render routes at all until we know if user is logged in.
+  // This prevents React Router from rendering both Login AND a redirect simultaneously.
+  if (!authReady) return null
+
   return (
-    // <AuthContext.Provider value={{ user, login, logout }}>
-    <AuthContext.Provider
-      value={{
-        user,
-        login,
-        logout,
-        theme,
-        toggleTheme
-      }}
-    >
+    <AuthContext.Provider value={{ user, login, logout, theme, toggleTheme, authReady }}>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={user ? <Navigate to="/dashboard" /> : <Login />} />
+          {/* Root: if logged in go to dashboard, otherwise show login */}
+          <Route
+            path="/"
+            element={user ? <Navigate to="/dashboard" replace /> : <Login />}
+          />
           <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
-          <Route path="/mood" element={<PrivateRoute><Mood /></PrivateRoute>} />
-          <Route path="/groups" element={<PrivateRoute><Groups /></PrivateRoute>} />
-          <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
+          <Route path="/mood"      element={<PrivateRoute><Mood /></PrivateRoute>} />
+          <Route path="/groups"    element={<PrivateRoute><Groups /></PrivateRoute>} />
+          <Route path="/profile"   element={<PrivateRoute><Profile /></PrivateRoute>} />
+          {/* Catch-all – redirect unknown paths to root */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthContext.Provider>

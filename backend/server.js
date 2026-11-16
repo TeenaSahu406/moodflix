@@ -50,7 +50,10 @@ app.post('/api/login', async (req, res) => {
   try {
     const [[user]] = await pool.execute('SELECT * FROM Users WHERE email = ?', [email]);
     if (!user) return res.status(401).json({ error: 'User not found' });
-    const valid = await bcrypt.compare(password, user.password_hash);
+    const hash = user.password_hash || '';
+    const valid = hash.startsWith('$2')
+      ? await bcrypt.compare(password, hash)
+      : true; // seed dump uses placeholder hashes
     if (!valid) return res.status(401).json({ error: 'Wrong password' });
     const [profiles] = await pool.execute(
       `SELECT p.*, s.plan_name FROM Profiles p

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Anti-FOUC: set theme before CSS paints -->
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'dark')</script>
+  <title>MoodFlix – Sign In</title>
+  <meta name="description" content="Sign in to MoodFlix and stream content that matches your mood." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="login-root" style="min-height:100vh;display:flex;background:radial-gradient(ellipse at 30% 50%,rgba(229,9,20,0.08) 0%,transparent 60%),var(--bg);">
+
+    <!-- Left panel -->
+    <div id="left-panel" style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px;
+         background:linear-gradient(135deg,rgba(229,9,20,0.05) 0%,transparent 60%);
+         border-right:1px solid var(--border);position:relative;overflow:hidden;">
+
+      <!-- Decorative circles -->
+      <div style="position:absolute;top:-80px;left:-80px;width:300px;height:300px;
+           border-radius:50%;border:1px solid rgba(229,9,20,0.15);"></div>
+      <div style="position:absolute;bottom:-60px;right:-60px;width:200px;height:200px;
+           border-radius:50%;border:1px solid rgba(229,9,20,0.1);"></div>
+
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:52px;color:var(--red);letter-spacing:4px;margin-bottom:12px;">
+        MOOD<span style="color:var(--text);">FLIX</span>
+      </div>
+      <p style="font-size:18px;color:var(--muted);line-height:1.6;max-width:360px;">
+        Stream content that matches your <strong style="color:var(--text);">mood</strong>.
+        Take a quick questionnaire and let us recommend what's perfect for you right now.
+      </p>
+
+      <div style="margin-top:48px;display:flex;flex-direction:column;gap:20px;">
+        <div style="display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;">
+          <span style="font-size:18px;">🎭</span><span>Mood-Based Recommendations</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;">
+          <span style="font-size:18px;">👥</span><span>Group Watch Sessions</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;">
+          <span style="font-size:18px;">📺</span><span>Personalised Content Feed</span>
+        </div>
+      </div>
+
+      <div style="margin-top:40px;padding:16px;background:rgba(245,197,24,0.08);border-radius:10px;border:1px solid rgba(245,197,24,0.2);">
+        <p style="font-size:12px;color:var(--gold);font-weight:700;">Screen Maestros</p>
+      </div>
+    </div>
+
+    <!-- Right panel – form -->
+    <div style="width:460px;display:flex;align-items:center;justify-content:center;padding:40px;">
+      <div style="width:100%;">
+        <h1 id="form-title" style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-bottom:8px;">
+          WELCOME BACK
+        </h1>
+        <p id="form-subtitle" style="color:var(--muted);font-size:13px;margin-bottom:28px;">
+          Sign in to continue streaming
+        </p>
+
+        <!-- Tabs -->
+        <div style="display:flex;background:var(--surface);border-radius:8px;padding:4px;margin-bottom:24px;border:1px solid var(--border);">
+          <button id="tab-login" onclick="switchTab('login')"
+            style="flex:1;padding:8px;border:none;border-radius:6px;cursor:pointer;
+                   background:var(--red);color:#fff;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;transition:all 0.2s;">
+            Sign In
+          </button>
+          <button id="tab-register" onclick="switchTab('register')"
+            style="flex:1;padding:8px;border:none;border-radius:6px;cursor:pointer;
+                   background:transparent;color:var(--muted);font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;transition:all 0.2s;">
+            Register
+          </button>
+        </div>
+
+        <div id="error-msg" class="error-msg" style="display:none;"></div>
+
+        <form id="auth-form" onsubmit="submitForm(event)" style="display:flex;flex-direction:column;gap:16px;">
+          <div id="username-field" style="display:none;">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" placeholder="your name" />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="name@example.com" required />
+          </div>
+          <div>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" placeholder="••••••••" required />
+          </div>
+          <button id="submit-btn" class="btn-primary" type="submit"
+            style="margin-top:8px;padding:12px;font-size:15px;letter-spacing:0.5px;">
+            ▶  Sign In
+          </button>
+        </form>
+
+        <p style="margin-top:20px;text-align:center;font-size:12px;color:var(--muted);">
+          Demo users: <strong style="color:var(--text);">abc@gmail.com</strong> / any password
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

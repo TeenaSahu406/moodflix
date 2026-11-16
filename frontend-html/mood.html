@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'dark')</script>
+  <title>MoodFlix – Mood Quiz</title>
+  <meta name="description" content="Answer a few questions and let MoodFlix find the perfect content for your mood." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <div style="max-width:700px;margin:0 auto;padding:40px 24px;">
+
+    <!-- Quiz section -->
+    <div id="quiz-section">
+      <div style="text-align:center;margin-bottom:40px;">
+        <h1 style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:3px;">
+          WHAT'S YOUR <span style="color:var(--red);">MOOD?</span>
+        </h1>
+        <p id="quiz-subtitle" style="color:var(--muted);margin-top:8px;"></p>
+      </div>
+
+      <!-- Progress bar -->
+      <div style="background:var(--border);border-radius:4px;height:4px;margin-bottom:32px;">
+        <div id="progress-bar" style="background:var(--red);height:100%;border-radius:4px;width:0%;transition:width 0.4s ease;"></div>
+      </div>
+
+      <div id="question-card">
+        <div class="loader"><div class="spin"></div> Loading questions...</div>
+      </div>
+    </div>
+
+    <!-- Results section (hidden initially) -->
+    <div id="results-section" style="display:none;text-align:center;margin-bottom:40px;">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/mood.js"></script>
+</body>
+</html>

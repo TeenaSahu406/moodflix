@@ -1,0 +1,10 @@
+com\moodflix\controller\MoodController.class
+com\moodflix\controller\ProfileController.class
+com\moodflix\controller\WatchController.class
+com\moodflix\controller\ApiException.class
+com\moodflix\MoodflixApplication.class
+com\moodflix\controller\AuthController.class
+com\moodflix\config\WebConfig.class
+com\moodflix\controller\ContentController.class
+com\moodflix\controller\GlobalExceptionHandler.class
+com\moodflix\controller\GroupController.class

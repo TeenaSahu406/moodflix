@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
-// import axios from 'axios'
-import axios from '../api'
+import api from '../api'            // ← shared axios instance
 import { useNavigate } from 'react-router-dom'
 import Navbar from './Navbar'
-// import { useAuth, getEmoji, getGradient } from '../App'
 import { useAuth } from '../App'
 
 function ContentCard({ item, onWatch }) {
@@ -11,8 +9,9 @@ function ContentCard({ item, onWatch }) {
   const { user } = useAuth()
 
   const handleWatch = async () => {
+    if (!user?.profileId) return        // guard: no profile yet
     try {
-      await axios.post('/api/watch', {
+      await api.post('/api/watch', {
         profileId: user.profileId,
         contentId: item.content_id,
         duration: Math.floor(item.duration_mins * 0.6) || 30,
@@ -22,8 +21,9 @@ function ContentCard({ item, onWatch }) {
   }
 
   const handleRate = async (score) => {
+    if (!user?.profileId) return        // guard: no profile yet
     try {
-      await axios.post('/api/rate', {
+      await api.post('/api/rate', {
         profileId: user.profileId, contentId: item.content_id, score, review: ''
       })
       setRated(true)
@@ -33,50 +33,29 @@ function ContentCard({ item, onWatch }) {
   return (
     <div className="content-card">
       <div className="content-card-thumb">
-
         <img
-          src={item.poster_path || "/posters/default.jpeg"}
+          src={item.poster_path || '/posters/default.jpeg'}
           alt={item.title}
-          onError={(e) => {
-            e.target.src = "/posters/default.jpeg"
-          }}
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover"
-          }}
+          onError={(e) => { e.target.src = '/posters/default.jpeg' }}
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
-
         <div style={{
-          position: 'absolute',
-          top: 8,
-          right: 8,
-          background: 'rgba(0,0,0,0.7)',
-          padding: '2px 8px',
-          borderRadius: '4px',
-          fontSize: '10px',
-          fontWeight: 700,
+          position: 'absolute', top: 8, right: 8,
+          background: 'rgba(0,0,0,0.7)', padding: '2px 8px', borderRadius: '4px',
+          fontSize: '10px', fontWeight: 700,
           color: item.content_type === 'Movie' ? '#60a5fa' : '#4ade80',
         }}>
           {item.content_type}
         </div>
-
         {item.avg_rating > 0 && (
           <div style={{
-            position: 'absolute',
-            bottom: 8,
-            left: 8,
-            background: 'rgba(0,0,0,0.7)',
-            padding: '2px 8px',
-            borderRadius: '4px',
-            fontSize: '11px',
-            color: 'var(--gold)',
-            fontWeight: 700,
+            position: 'absolute', bottom: 8, left: 8,
+            background: 'rgba(0,0,0,0.7)', padding: '2px 8px', borderRadius: '4px',
+            fontSize: '11px', color: 'var(--gold)', fontWeight: 700,
           }}>
             ★ {Number(item.avg_rating).toFixed(1)}
           </div>
         )}
-
       </div>
       <div className="content-card-body">
         <div className="content-card-title">{item.title}</div>
@@ -120,24 +99,31 @@ export default function Dashboard() {
   const [genres, setGenres] = useState([])
   const [selectedGenre, setSelectedGenre] = useState('All')
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [search, setSearch] = useState('')
 
   useEffect(() => {
+    const recsPromise = user?.profileId
+      ? api.get(`/api/recommendations/${user.profileId}`)
+      : Promise.resolve({ data: [] })
+
     Promise.all([
-      axios.get('/api/content'),
-      axios.get('/api/genres'),
-      user.profileId ? axios.get(`/api/recommendations/${user.profileId}`) : Promise.resolve({ data: [] }),
+      api.get('/api/content'),
+      api.get('/api/genres'),
+      recsPromise,
     ]).then(([c, g, r]) => {
       setContent(c.data)
       setGenres(g.data)
       setRecs(r.data)
+    }).catch(err => {
+      setError(err.message || 'Failed to load content')
     }).finally(() => setLoading(false))
-  }, [])
+  }, [])   // eslint-disable-line react-hooks/exhaustive-deps
 
   const filtered = content.filter(c => {
     const matchGenre = selectedGenre === 'All' || c.genre_name === selectedGenre
     const matchSearch = c.title.toLowerCase().includes(search.toLowerCase()) ||
-      c.director_name?.toLowerCase().includes(search.toLowerCase())
+      (c.director_name || '').toLowerCase().includes(search.toLowerCase())
     return matchGenre && matchSearch
   })
 
@@ -165,6 +151,8 @@ export default function Dashboard() {
       </div>
 
       <div className="page">
+        {error && <div className="error-msg" style={{ marginBottom: '20px' }}>{error}</div>}
+
         {/* Mood Recommendations */}
         {recs.length > 0 && (
           <div style={{ marginBottom: '40px' }}>

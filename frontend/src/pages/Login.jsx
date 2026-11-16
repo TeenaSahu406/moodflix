@@ -1,6 +1,5 @@
 import { useState } from 'react'
-// import axios from 'axios'
-import axios from '../api'
+import api from '../api'           // ← centralised axios instance (Vite proxy)
 import { useAuth } from '../App'
 
 export default function Login() {
@@ -18,19 +17,29 @@ export default function Login() {
     setLoading(true)
     try {
       if (tab === 'login') {
-        const { data } = await axios.post('/api/login', {
+        const { data } = await api.post('/api/login', {
           email: form.email, password: form.password,
         })
         const profile = data.profiles?.[0]
-        login({ userId: data.userId, username: data.username, profileId: profile?.profile_id, profiles: data.profiles })
+        login({
+          userId: data.userId,
+          username: data.username,
+          profileId: profile?.profile_id ?? null,
+          profiles: data.profiles ?? [],
+        })
       } else {
-        const { data } = await axios.post('/api/register', {
+        const { data } = await api.post('/api/register', {
           username: form.username, email: form.email, password: form.password,
         })
-        login({ userId: data.userId, username: data.username, profileId: data.profileId, profiles: [] })
+        login({
+          userId: data.userId,
+          username: data.username,
+          profileId: data.profileId ?? null,
+          profiles: [],
+        })
       }
     } catch (err) {
-      setError(err.response?.data?.error || 'Something went wrong')
+      setError(err.response?.data?.error || 'Something went wrong. Is the backend running?')
     } finally {
       setLoading(false)
     }
@@ -49,17 +58,8 @@ export default function Login() {
         borderRight: '1px solid var(--border)',
         position: 'relative', overflow: 'hidden',
       }}>
-        {/* Decorative circles */}
-        <div style={{
-          position: 'absolute', top: '-80px', left: '-80px',
-          width: '300px', height: '300px',
-          borderRadius: '50%', border: '1px solid rgba(229,9,20,0.15)',
-        }} />
-        <div style={{
-          position: 'absolute', bottom: '-60px', right: '-60px',
-          width: '200px', height: '200px',
-          borderRadius: '50%', border: '1px solid rgba(229,9,20,0.1)',
-        }} />
+        <div style={{ position: 'absolute', top: '-80px', left: '-80px', width: '300px', height: '300px', borderRadius: '50%', border: '1px solid rgba(229,9,20,0.15)' }} />
+        <div style={{ position: 'absolute', bottom: '-60px', right: '-60px', width: '200px', height: '200px', borderRadius: '50%', border: '1px solid rgba(229,9,20,0.1)' }} />
 
         <div style={{ fontFamily: 'Bebas Neue', fontSize: '52px', color: 'var(--red)', letterSpacing: '4px', marginBottom: '12px' }}>
           MOOD<span style={{ color: 'var(--text)' }}>FLIX</span>
@@ -112,12 +112,12 @@ export default function Login() {
             {tab === 'register' && (
               <div>
                 <label>Username</label>
-                <input name="username" placeholder="teena_sahu" value={form.username} onChange={handle} required />
+                <input name="username" placeholder="your name" value={form.username} onChange={handle} required />
               </div>
             )}
             <div>
               <label>Email</label>
-              <input name="email" type="email" placeholder="you@example.com" value={form.email} onChange={handle} required />
+              <input name="email" type="email" placeholder="name@example.com" value={form.email} onChange={handle} required />
             </div>
             <div>
               <label>Password</label>
@@ -130,7 +130,7 @@ export default function Login() {
           </form>
 
           <p style={{ marginTop: '20px', textAlign: 'center', fontSize: '12px', color: 'var(--muted)' }}>
-            Demo users: <strong style={{ color: 'var(--text)' }}>teena@gmail.com</strong> / any password
+            Demo users: <strong style={{ color: 'var(--text)' }}>abc@gmail.com</strong> / any password
           </p>
         </div>
       </div>

@@ -26,7 +26,7 @@ CREATE TABLE `active_viewers` (
   `viewer_id` int NOT NULL AUTO_INCREMENT,
   `session_id` int NOT NULL,
   `profile_id` int NOT NULL,
-  `joined_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `joined_at` timestamp DEFAULT CURRENT_TIMESTAMP,
   `left_at` datetime DEFAULT NULL,
   PRIMARY KEY (`viewer_id`),
   KEY `fk_av_sess` (`session_id`),
@@ -59,7 +59,7 @@ CREATE TABLE `actors` (
   `nationality` varchar(50) DEFAULT NULL,
   `birth_year` int DEFAULT NULL,
   PRIMARY KEY (`actor_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -97,7 +97,7 @@ CREATE TABLE `content` (
   CONSTRAINT `fk_content_director` FOREIGN KEY (`director_id`) REFERENCES `directors` (`director_id`),
   CONSTRAINT `fk_content_genre` FOREIGN KEY (`genre_id`) REFERENCES `genres` (`genre_id`),
   CONSTRAINT `chk_year` CHECK ((`release_year` between 1900 and 2100))
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -125,7 +125,7 @@ CREATE TABLE `content_actors` (
   KEY `fk_ca_actor` (`actor_id`),
   CONSTRAINT `fk_ca_actor` FOREIGN KEY (`actor_id`) REFERENCES `actors` (`actor_id`),
   CONSTRAINT `fk_ca_content` FOREIGN KEY (`content_id`) REFERENCES `content` (`content_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -151,7 +151,7 @@ CREATE TABLE `directors` (
   `nationality` varchar(50) DEFAULT NULL,
   `birth_year` int DEFAULT NULL,
   PRIMARY KEY (`director_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -180,7 +180,7 @@ CREATE TABLE `episodes` (
   PRIMARY KEY (`episode_id`),
   KEY `fk_ep_seas` (`season_id`),
   CONSTRAINT `fk_ep_seas` FOREIGN KEY (`season_id`) REFERENCES `seasons` (`season_id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -206,7 +206,7 @@ CREATE TABLE `genres` (
   `description` text,
   PRIMARY KEY (`genre_id`),
   UNIQUE KEY `genre_name` (`genre_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -236,7 +236,7 @@ CREATE TABLE `group_members` (
   KEY `fk_gm_user` (`user_id`),
   CONSTRAINT `fk_gm_group` FOREIGN KEY (`group_id`) REFERENCES `groups_` (`group_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_gm_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -245,8 +245,13 @@ CREATE TABLE `group_members` (
 
 LOCK TABLES `group_members` WRITE;
 /*!40000 ALTER TABLE `group_members` DISABLE KEYS */;
-INSERT INTO `group_members` VALUES (1,1,1,'2024-03-01 10:00:00'),(2,1,2,'2024-03-02 11:00:00'),(3,1,3,'2024-03-03 12:00:00'),(4,1,8,'2024-03-04 13:00:00'),(5,2,2,'2024-03-15 11:00:00'),(6,2,4,'2024-03-16 12:00:00'),(7,2,6,'2024-03-17 13:00:00'),(8,3,5,'2024-04-01 09:00:00'),(10,3,9,'2024-04-03 11:00:00'),(11,4,4,'2024-04-10 12:00:00'),(12,4,10,'2024-04-11 13:00:00'),(13,5,3,'2026-03-18 06:42:55'),(14,6,3,'2026-04-13 14:16:38'),(15,7,3,'2026-04-13 14:19:26'),(16,8,4,'2026-04-21 14:48:11'),(17,8,5,'2026-04-21 14:48:11'),(18,9,13,'2026-04-28 16:09:05'),(20,10,15,'2026-04-29 13:38:50'),(21,11,16,'2026-04-29 15:08:12'),(22,1,13,'2026-05-26 21:06:59');
-/*!40000 ALTER TABLE `group_members` ENABLE KEYS */;
+INSERT INTO `group_members` VALUES (1,1,1,'2024-03-01 10:00:00'),(2,1,2,'2024-03-02 11:00:00'),(3,1,3,'2024-03-03 12:00:00'),(4,1,8,'2024-03-04 13:00:00'),(5,2,2,'2024-03-15 11:00:00'),(6,2,4,'2024-03-16 12:00:00'),(7,2,6,'2024-03-17 13:00:00'),(8,3,5,'2024-₀4-₀1 ₀9:₀₀:₀₀'),(1₀,3,9,'2₀₂₄-₀₄-₀₃ ₁₁:₀₀:₀₀'),(₁₁,4,4,'2₀₂₄-₀₄-₁₀ ₁₂:₀₀:₀₀'),(₁₂,4,₁₀,'2₀₂₄-₀₄-₁₁ ₁₃:₀₀:₀₀'),(₁₃,5,3,'₂₀₂₆-₀₃-₁₈ ₀₆:₄₂:55'),(₁₄,6,3,'₂₀₂₆-₀₄-₁₃ ₁₄:₁₆:38'),(₁₅,7,3,'₂₀₂₆-₀₄-₁₃ ₁₄:₁₉:26'),(₁₆,8,4,'₂₀₂₆-₀₄-₂₁ ₁₄:48:11'),(₁₇,8,5,'₂ött_platform.sql
++++ /d:/moodflix/ott_platform.sql
+@@ -99,1 +99,1 @@
+-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_０９００_ai_ci;
++) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+---
 UNLOCK TABLES;
 
 --
@@ -264,7 +269,7 @@ CREATE TABLE `groups_` (
   PRIMARY KEY (`group_id`),
   KEY `fk_group_creator` (`created_by`),
   CONSTRAINT `fk_group_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -273,8 +278,8 @@ CREATE TABLE `groups_` (
 
 LOCK TABLES `groups_` WRITE;
 /*!40000 ALTER TABLE `groups_` DISABLE KEYS */;
-INSERT INTO `groups_` VALUES (1,'Movie Buffs',1,'2024-03-01 10:00:00'),(2,'Weekend Watch',2,'2024-03-15 11:00:00'),(3,'Thriller Fans',5,'2024-04-01 09:00:00'),(4,'Kollywood Crew',4,'2024-04-10 12:00:00'),(5,'Sci-Fi Enthusiasts',3,'2026-03-18 06:42:55'),(6,'Sci-Fi Enthusiasts',3,'2026-04-13 14:16:37'),(7,'Sci-Fi Enthusiasts',3,'2026-04-13 14:19:26'),(8,'Horror Night Crew',4,'2026-04-21 14:48:11'),(9,'Teena\'sGroup',13,'2026-04-28 16:09:05'),(10,'moodlfix',15,'2026-04-29 13:38:50'),(11,'x1',16,'2026-04-29 15:08:12');
-/*!40000 ALTER TABLE `groups_` ENABLE KEYS */;
+INSERT INTO `groups_` VALUES (1,'Movie Buffs',1,'2024-03-01 10:00:00'),(2,'Weekend Watch',2,'2024-03-15 11:00:00'),(3,'Thriller Fans',5,'2024-04-01 09:00:00'),(4,'Kollywood Crew',4,'2024-04-10 12:00:00'),(5,'Sci-Fi Enthusiasts',3,'2026-03-18 06:42:55'),(6,'Sci-Fi Enthusiasts',3,'2026-04-13 14:16:37'),(7,'Sci-Fi Enthusiasts',3,'2026-04-13 14:19:26'),(8,'Horror Night Crew',4,'2026-04-21 14:48:11'),(9,'Teena\'sGroup',13,'2026-₀₄-₂₈ ₁₆:₀₉:₀₅'),(1₀,'moodlfix',₁₅,'₂₀₂₆-₀₄-₂₉ ₁₃:₃₈:5₀'),(₁₁,'x₁',₁₆,'₂₀₂₆-₀₄-₂₉ ₁₅:₀₈:₁₂');
+/*!4００００ ALTER TABLE `groups_` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -295,7 +300,7 @@ CREATE TABLE `mood_responses` (
   KEY `fk_mr_ques` (`question_id`),
   CONSTRAINT `fk_mr_prof` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`profile_id`),
   CONSTRAINT `fk_mr_ques` FOREIGN KEY (`question_id`) REFERENCES `questions` (`question_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -324,7 +329,7 @@ CREATE TABLE `moods` (
   UNIQUE KEY `mood_name` (`mood_name`),
   KEY `fk_mood_genre` (`recommended_genre_id`),
   CONSTRAINT `fk_mood_genre` FOREIGN KEY (`recommended_genre_id`) REFERENCES `genres` (`genre_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -355,7 +360,7 @@ CREATE TABLE `playlist_items` (
   KEY `fk_pi_cont` (`content_id`),
   CONSTRAINT `fk_pi_cont` FOREIGN KEY (`content_id`) REFERENCES `content` (`content_id`),
   CONSTRAINT `fk_pi_pl` FOREIGN KEY (`playlist_id`) REFERENCES `playlists` (`playlist_id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -383,7 +388,7 @@ CREATE TABLE `playlists` (
   PRIMARY KEY (`playlist_id`),
   UNIQUE KEY `uq_playlist_name` (`profile_id`,`playlist_name`),
   CONSTRAINT `fk_pl_prof` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`profile_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -415,7 +420,7 @@ CREATE TABLE `profiles` (
   KEY `fk_profile_sub` (`subscription_id`),
   CONSTRAINT `fk_profile_sub` FOREIGN KEY (`subscription_id`) REFERENCES `subscriptions` (`subscription_id`),
   CONSTRAINT `fk_profile_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -443,7 +448,7 @@ CREATE TABLE `questions` (
   `option_c` varchar(100) DEFAULT NULL,
   `option_d` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`question_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -476,7 +481,7 @@ CREATE TABLE `ratings` (
   CONSTRAINT `fk_rating_content` FOREIGN KEY (`content_id`) REFERENCES `content` (`content_id`),
   CONSTRAINT `fk_rating_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`profile_id`),
   CONSTRAINT `chk_score` CHECK ((`score` between 1.0 and 10.0))
-) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -560,7 +565,7 @@ CREATE TABLE `recommendations` (
   CONSTRAINT `fk_rec_cont` FOREIGN KEY (`content_id`) REFERENCES `content` (`content_id`),
   CONSTRAINT `fk_rec_mood` FOREIGN KEY (`mood_id`) REFERENCES `moods` (`mood_id`),
   CONSTRAINT `fk_rec_prof` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`profile_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -588,7 +593,7 @@ CREATE TABLE `seasons` (
   PRIMARY KEY (`season_id`),
   UNIQUE KEY `uq_season` (`content_id`,`season_number`),
   CONSTRAINT `fk_seas_cont` FOREIGN KEY (`content_id`) REFERENCES `content` (`content_id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -619,7 +624,7 @@ CREATE TABLE `sessions` (
   KEY `fk_sess_cont` (`content_id`),
   CONSTRAINT `fk_sess_cont` FOREIGN KEY (`content_id`) REFERENCES `content` (`content_id`),
   CONSTRAINT `fk_sess_grp` FOREIGN KEY (`group_id`) REFERENCES `groups_` (`group_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --

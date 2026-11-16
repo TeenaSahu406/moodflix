@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-// import axios from 'axios'
-import axios from '../api'
+import api from '../api'            // ← shared axios instance
 import Navbar from './Navbar'
 import { useAuth, getEmoji } from '../App'
 
@@ -23,17 +22,24 @@ export default function Profile() {
   const [profile, setProfile] = useState(null)
   const [history, setHistory] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!user.profileId) { setLoading(false); return }
+    // user?.profileId is null for newly registered users with no profile yet
+    if (!user?.profileId) {
+      setLoading(false)
+      return
+    }
     Promise.all([
-      axios.get(`/api/profile/${user.profileId}`),
-      axios.get(`/api/history/${user.profileId}`),
+      api.get(`/api/profile/${user.profileId}`),
+      api.get(`/api/history/${user.profileId}`),
     ]).then(([p, h]) => {
       setProfile(p.data)
       setHistory(h.data)
+    }).catch(err => {
+      setError(err.message || 'Failed to load profile')
     }).finally(() => setLoading(false))
-  }, [])
+  }, [user?.profileId])   // re-run if profileId ever changes
 
   const viewerCategory = (mins) => {
     if (mins > 300) return { label: 'Heavy Viewer 🔥', color: '#e50914' }
@@ -48,7 +54,16 @@ export default function Profile() {
     </>
   )
 
-  if (!user.profileId) return (
+  if (error) return (
+    <>
+      <Navbar />
+      <div style={{ textAlign: 'center', padding: '80px', color: 'var(--muted)' }}>
+        <p>{error}</p>
+      </div>
+    </>
+  )
+
+  if (!user?.profileId) return (
     <>
       <Navbar />
       <div style={{ textAlign: 'center', padding: '80px', color: 'var(--muted)' }}>
@@ -74,13 +89,13 @@ export default function Profile() {
             width: '72px', height: '72px', borderRadius: '50%',
             background: 'var(--red)', display: 'flex', alignItems: 'center',
             justifyContent: 'center', fontSize: '28px', fontWeight: 800,
-            flexShrink: 0,
+            flexShrink: 0, color: '#fff',
           }}>
-            {user.username?.[0]?.toUpperCase()}
+            {user?.username?.[0]?.toUpperCase()}
           </div>
           <div style={{ flex: 1 }}>
             <h1 style={{ fontFamily: 'Bebas Neue', fontSize: '28px', letterSpacing: '2px' }}>
-              {profile?.profile_name || user.username}
+              {profile?.profile_name || user?.username}
             </h1>
             <div style={{ display: 'flex', gap: '12px', marginTop: '6px', flexWrap: 'wrap' }}>
               <span className="badge badge-gold">{profile?.plan_name || 'Basic'} Plan</span>
@@ -93,7 +108,7 @@ export default function Profile() {
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: '11px', color: 'var(--muted)' }}>PROFILE ID</div>
             <div style={{ fontFamily: 'Bebas Neue', fontSize: '20px', color: 'var(--muted)' }}>
-              #{user.profileId}
+              #{user?.profileId}
             </div>
           </div>
         </div>
@@ -105,7 +120,7 @@ export default function Profile() {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '16px', marginBottom: '40px' }}>
           <StatCard icon="📺" label="Total Watches" value={profile?.total_watched || 0} />
-          <StatCard icon="⏱️" label="Minutes Watched" value={(profile?.total_mins || 0).toLocaleString()} color="#3d82f6" />
+          <StatCard icon="⏱️" label="Minutes Watched" value={Number(profile?.total_mins || 0).toLocaleString()} color="#3d82f6" />
           <StatCard icon="✅" label="Completed" value={profile?.completed_count || 0} color="#4ade80" />
           <StatCard icon="💎" label="Plan" value={profile?.plan_name || 'Basic'} color="var(--gold)" />
         </div>

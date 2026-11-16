@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'dark')</script>
+  <title>MoodFlix – Browse</title>
+  <meta name="description" content="Browse all content on MoodFlix and discover mood-based recommendations." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <!-- Hero -->
+  <div id="hero" style="background:linear-gradient(135deg,rgba(229,9,20,0.12) 0%,rgba(10,10,13,0) 60%),var(--surface);
+       border-bottom:1px solid var(--border);padding:40px 60px;">
+    <h1 id="hero-title" style="font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;">
+      GOOD TO SEE YOU, <span id="hero-username" style="color:var(--red);"></span>
+    </h1>
+    <p style="color:var(--muted);margin-top:6px;">
+      What are you in the mood for today?
+      <a href="mood.html" style="color:var(--red);font-weight:700;font-size:14px;margin-left:4px;">Take the mood quiz →</a>
+    </p>
+  </div>
+
+  <div class="page">
+    <!-- Mood Recommendations -->
+    <div id="recs-section" style="display:none;margin-bottom:40px;">
+      <div class="section-header">
+        <span class="section-title">🎭 YOUR MOOD PICKS</span>
+        <div class="section-line"></div>
+        <span class="badge badge-red">AI Recommended</span>
+      </div>
+      <div id="recs-grid" class="content-grid"></div>
+    </div>
+
+    <!-- Filter bar -->
+    <div id="filter-bar" style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;align-items:center;">
+      <input id="search-input" placeholder="🔍 Search title or director..." style="width:260px;"
+        oninput="filterContent()" />
+      <div id="genre-chips" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+
+    <!-- Browse All -->
+    <div class="section-header">
+      <span class="section-title">BROWSE ALL</span>
+      <div class="section-line"></div>
+      <span id="count-label" style="font-size:13px;color:var(--muted);"></span>
+    </div>
+
+    <div id="content-area">
+      <div class="loader"><div class="spin"></div>Loading content...</div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

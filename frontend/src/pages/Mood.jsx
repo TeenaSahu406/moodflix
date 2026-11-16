@@ -1,23 +1,20 @@
 import { useEffect, useState } from 'react'
-// import axios from 'axios'
-import axios from '../api'
+import api from '../api'            // ← shared axios instance
 import { useNavigate } from 'react-router-dom'
 import Navbar from './Navbar'
 import { useAuth, getEmoji, getGradient } from '../App'
 
 const MOOD_COLORS = {
-  Excited: { bg: 'rgba(229,9,20,0.15)', border: '#e50914', text: '#ff4444' },
-  Happy: { bg: 'rgba(245,197,24,0.15)', border: '#f5c518', text: '#f5c518' },
-  Calm: { bg: 'rgba(60,130,246,0.15)', border: '#3d82f6', text: '#60a5fa' },
-  Sad: { bg: 'rgba(139,92,246,0.15)', border: '#8b5cf6', text: '#a78bfa' },
-  Nostalgic: { bg: 'rgba(249,115,22,0.15)', border: '#f97316', text: '#fb923c' },
-  default: { bg: 'rgba(255,255,255,0.08)', border: 'var(--border)', text: 'var(--text)' },
+  Excited:   { bg: 'rgba(229,9,20,0.15)',   border: '#e50914', text: '#ff4444' },
+  Happy:     { bg: 'rgba(245,197,24,0.15)',  border: '#f5c518', text: '#f5c518' },
+  Calm:      { bg: 'rgba(60,130,246,0.15)',  border: '#3d82f6', text: '#60a5fa' },
+  Sad:       { bg: 'rgba(139,92,246,0.15)',  border: '#8b5cf6', text: '#a78bfa' },
+  Nostalgic: { bg: 'rgba(249,115,22,0.15)',  border: '#f97316', text: '#fb923c' },
+  default:   { bg: 'rgba(255,255,255,0.08)', border: 'var(--border)', text: 'var(--text)' },
 }
 const getMoodColor = (mood) => MOOD_COLORS[mood] || MOOD_COLORS.default
 
-const MOOD_EMOJI = {
-  Excited: '⚡', Happy: '😊', Calm: '🌊', Sad: '🌧️', Nostalgic: '🌅', default: '🎭'
-}
+const MOOD_EMOJI = { Excited: '⚡', Happy: '😊', Calm: '🌊', Sad: '🌧️', Nostalgic: '🌅', default: '🎭' }
 const getMoodEmoji = (mood) => MOOD_EMOJI[mood] || MOOD_EMOJI.default
 
 export default function Mood() {
@@ -30,21 +27,21 @@ export default function Mood() {
   const [recommendations, setRecommendations] = useState([])
   const [loading, setLoading] = useState(true)
   const [recommending, setRecommending] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    axios.get('/api/mood/questions').then(({ data }) => {
-      setQuestions(data)
-    }).finally(() => setLoading(false))
+    api.get('/api/mood/questions')
+      .then(({ data }) => setQuestions(data))
+      .catch(() => setError('Failed to load questions. Is the backend running?'))
+      .finally(() => setLoading(false))
   }, [])
 
   const chooseMood = (ans) => {
     const newAnswers = [...answers, ans]
     setAnswers(newAnswers)
-
     if (step < questions.length - 1) {
       setStep(step + 1)
     } else {
-      // Detect dominant mood
       const counts = {}
       newAnswers.forEach(a => { counts[a] = (counts[a] || 0) + 1 })
       const dominant = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0]
@@ -56,8 +53,9 @@ export default function Mood() {
     setDetectedMood(moodName)
     setRecommending(true)
     try {
-      const { data } = await axios.post('/api/mood/recommend', {
-        profileId: user.profileId, moodName,
+      const { data } = await api.post('/api/mood/recommend', {
+        profileId: user?.profileId ?? null,   // safe: null is accepted by backend
+        moodName,
       })
       setRecommendations(data.content || [])
     } catch {
@@ -78,6 +76,15 @@ export default function Mood() {
     </>
   )
 
+  if (error) return (
+    <>
+      <Navbar />
+      <div style={{ textAlign: 'center', padding: '80px', color: 'var(--muted)' }}>
+        <p>{error}</p>
+      </div>
+    </>
+  )
+
   const progress = questions.length > 0 ? ((step / questions.length) * 100) : 0
 
   return (
@@ -87,7 +94,6 @@ export default function Mood() {
 
         {!detectedMood ? (
           <>
-            {/* Header */}
             <div style={{ textAlign: 'center', marginBottom: '40px' }}>
               <h1 style={{ fontFamily: 'Bebas Neue', fontSize: '36px', letterSpacing: '3px' }}>
                 WHAT'S YOUR <span style={{ color: 'var(--red)' }}>MOOD?</span>
@@ -97,7 +103,6 @@ export default function Mood() {
               </p>
             </div>
 
-            {/* Progress bar */}
             <div style={{ background: 'var(--border)', borderRadius: '4px', height: '4px', marginBottom: '32px' }}>
               <div style={{
                 background: 'var(--red)', height: '100%', borderRadius: '4px',
@@ -105,7 +110,6 @@ export default function Mood() {
               }} />
             </div>
 
-            {/* Question card */}
             {questions[step] && (
               <div style={{
                 background: 'var(--card)', border: '1px solid var(--border)',
@@ -149,7 +153,6 @@ export default function Mood() {
           </>
         ) : (
           <>
-            {/* Results */}
             <div style={{ textAlign: 'center', marginBottom: '40px' }}>
               {recommending ? (
                 <>
@@ -157,13 +160,10 @@ export default function Mood() {
                   <h2 style={{ fontFamily: 'Bebas Neue', fontSize: '28px', letterSpacing: '2px' }}>
                     FINDING YOUR PERFECT WATCH...
                   </h2>
-                  <div className="loader" style={{ height: '60px' }}>
-                    <div className="spin" />
-                  </div>
+                  <div className="loader" style={{ height: '60px' }}><div className="spin" /></div>
                 </>
               ) : (
                 <>
-                  {/* Mood badge */}
                   <div style={{
                     display: 'inline-flex', alignItems: 'center', gap: '10px',
                     padding: '12px 24px', borderRadius: '40px', marginBottom: '16px',
@@ -189,25 +189,12 @@ export default function Mood() {
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '16px', textAlign: 'left', marginBottom: '32px' }}>
                       {recommendations.map(item => (
                         <div key={item.content_id} className="content-card">
-                          <div
-                            className="content-card-thumb"
-                            style={{
-                              height: '220px',
-                              overflow: 'hidden',
-                              position: 'relative'
-                            }}
-                          >
+                          <div className="content-card-thumb" style={{ height: '220px', overflow: 'hidden', position: 'relative' }}>
                             <img
-                              src={item.poster_path || "/posters/default.jpeg"}
+                              src={item.poster_path || '/posters/default.jpeg'}
                               alt={item.title}
-                              onError={(e) => {
-                                e.target.src = "/posters/default.jpeg"
-                              }}
-                              style={{
-                                width: "100%",
-                                height: "100%",
-                                objectFit: "cover"
-                              }}
+                              onError={(e) => { e.target.src = '/posters/default.jpeg' }}
+                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             />
                           </div>
                           <div className="content-card-body">

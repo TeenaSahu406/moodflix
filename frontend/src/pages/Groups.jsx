@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-// import axios from 'axios'
-import axios from '../api'
+import api from '../api'            // ← shared axios instance
 import Navbar from './Navbar'
 import { useAuth } from '../App'
 
@@ -17,8 +16,10 @@ export default function Groups() {
 
   const fetchGroups = async () => {
     try {
-      const { data } = await axios.get('/api/groups')
+      const { data } = await api.get('/api/groups')
       setGroups(data)
+    } catch (err) {
+      setError(err.message || 'Failed to load groups')
     } finally {
       setLoading(false)
     }
@@ -34,10 +35,11 @@ export default function Groups() {
   const createGroup = async (e) => {
     e.preventDefault()
     if (!groupName.trim()) return
+    if (!user?.userId) { setError('Not logged in'); return }
     setCreating(true)
     setError('')
     try {
-      await axios.post('/api/groups/create', { userId: user.userId, groupName: groupName.trim() })
+      await api.post('/api/groups/create', { userId: user.userId, groupName: groupName.trim() })
       setGroupName('')
       setShowModal(false)
       await fetchGroups()
@@ -50,9 +52,10 @@ export default function Groups() {
   }
 
   const joinGroup = async (groupId) => {
+    if (!user?.userId) return
     setJoining(groupId)
     try {
-      await axios.post('/api/groups/join', { groupId, userId: user.userId })
+      await api.post('/api/groups/join', { groupId, userId: user.userId })
       await fetchGroups()
       showToast('Joined group! 🍿')
     } catch {
@@ -68,21 +71,18 @@ export default function Groups() {
     <>
       <Navbar />
 
-      {/* Toast */}
       {toast && (
         <div style={{
-          position: 'fixed', bottom: '24px', right: '24px', z: 300,
+          position: 'fixed', bottom: '24px', right: '24px',
           background: 'var(--card)', border: '1px solid #4ade80',
           color: '#4ade80', padding: '12px 20px', borderRadius: '10px',
-          fontSize: '14px', fontWeight: 700, animation: 'fadeIn 0.3s',
-          zIndex: 300,
+          fontSize: '14px', fontWeight: 700, animation: 'fadeIn 0.3s', zIndex: 300,
         }}>
           {toast}
         </div>
       )}
 
       <div className="page">
-        {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '32px' }}>
           <div>
             <h1 style={{ fontFamily: 'Bebas Neue', fontSize: '36px', letterSpacing: '3px' }}>
@@ -94,6 +94,8 @@ export default function Groups() {
             + Create Group
           </button>
         </div>
+
+        {error && <div className="error-msg" style={{ marginBottom: '20px' }}>{error}</div>}
 
         {loading ? (
           <div className="loader"><div className="spin" /> Loading groups...</div>
@@ -108,25 +110,17 @@ export default function Groups() {
               const color = groupColors[i % groupColors.length]
               return (
                 <div key={g.group_id} className="card" style={{ padding: '0' }}>
-                  {/* Color header */}
-                  <div style={{
-                    height: '8px',
-                    background: color,
-                    borderRadius: '12px 12px 0 0',
-                  }} />
+                  <div style={{ height: '8px', background: color, borderRadius: '12px 12px 0 0' }} />
                   <div style={{ padding: '20px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <h3 style={{ fontSize: '16px', fontWeight: 800, marginBottom: '6px' }}>{g.group_name}</h3>
                       <span className="badge badge-blue">{g.member_count} members</span>
                     </div>
-
                     <div style={{ fontSize: '12px', color: 'var(--muted)', marginBottom: '16px' }}>
                       Created by <strong style={{ color: 'var(--text)' }}>@{g.creator_name}</strong>
                       {' · '}
                       {new Date(g.created_on).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                     </div>
-
-                    {/* Member avatars (mock) */}
                     <div style={{ display: 'flex', gap: '-8px', marginBottom: '16px' }}>
                       {Array.from({ length: Math.min(g.member_count, 4) }).map((_, j) => (
                         <div key={j} style={{
@@ -150,7 +144,6 @@ export default function Groups() {
                         </div>
                       )}
                     </div>
-
                     <button
                       onClick={() => joinGroup(g.group_id)}
                       disabled={joining === g.group_id}
@@ -167,7 +160,6 @@ export default function Groups() {
         )}
       </div>
 
-      {/* Create Group Modal */}
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
@@ -183,8 +175,7 @@ export default function Groups() {
                   placeholder="e.g. Sci-Fi Enthusiasts, Horror Night Crew"
                   value={groupName}
                   onChange={e => setGroupName(e.target.value)}
-                  required
-                  autoFocus
+                  required autoFocus
                 />
               </div>
               <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
